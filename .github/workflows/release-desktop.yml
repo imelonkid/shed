@@ -1,0 +1,32 @@
+# 发布 Shed（项目基线 · 桌面应用；打包走 scripts/package-desktop.sh）：Actions →「发布」→ Run workflow，选 patch / minor / major。
+# 门禁（08–23 点、main 的 CI 全绿）→ 打 tag vX.Y.Z → macOS 26 原生测试、构建、Developer ID 签名与公证 → 上传 OSS 与版本清单 → GitHub Release 存档。
+# 流水线本体在 imelonkid/melon-ci（desktop-release，manifest: oss）。
+name: 发布
+run-name: "发布 · ${{ inputs.bump }}${{ inputs.emergency && ' · 紧急变更' || '' }}"
+concurrency:
+  group: ${{ github.repository }}-desktop-release
+  cancel-in-progress: false
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 版本号怎么升
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      emergency:
+        description: 紧急变更（允许 08–23 点之外发布，24 小时内补复盘）
+        type: boolean
+        default: false
+jobs:
+  release:
+    permissions: { contents: write, checks: read }   # 打 tag、查 CI、建 Release
+    uses: imelonkid/melon-ci/.github/workflows/desktop-release.yml@v2
+    with:
+      tag-prefix: v
+      manifest: oss                                   # 独立桌面端：版本清单放 OSS
+      bump: ${{ inputs.bump }}
+      emergency: ${{ inputs.emergency }}
+      runner: macos-26                                # 原生 App 按桌面基线使用 macOS 26 SDK
+      sign: true                                      # Developer ID 正式签名 + Apple 公证
+    secrets: inherit
