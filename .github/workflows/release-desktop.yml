@@ -27,6 +27,7 @@ jobs:
       manifest: oss                                   # 独立桌面端：版本清单放 OSS
       bump: ${{ inputs.bump }}
       emergency: ${{ inputs.emergency }}
-      runner: macos-26                                # 原生 App 按桌面基线使用 macOS 26 SDK
+      runner: home-1-macos                            # 优先使用自托管构建机（离线自动回退）
+      fallback-runner: macos-26                                # 原生 App 按桌面基线使用 macOS 26 SDK
       sign: true                                      # Developer ID 正式签名 + Apple 公证
     secrets: inherit
